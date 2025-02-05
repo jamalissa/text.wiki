@@ -1,5 +1,7 @@
 # Introduction
 
+The Chatbot Component is a backend service that facilitates natural language understanding and response generation using gRPC. It integrates a vector database for retrieval and a language model (LLM) for generation, enhancing contextual awareness in chatbot applications. The system is containerized using Docker
+
 # Overview (Was GRPC Macht)
 
 # Functionality
