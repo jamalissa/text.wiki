@@ -1,11 +1,6 @@
 # Introduction
 
-The Chatbot Component is a backend service that facilitates natural language understanding and response generation using gRPC. It integrates a vector database for retrieval and a language model (LLM) for generation, enhancing contextual awareness in chatbot applications. The system is containerized using Docker
-
-# Overview (Was GRPC Macht)
-
-# Functionality
-
+The Chatbot Component is designed to process the users queries, retrieve relevant contextual data,generate LLM-driven responses, and stream those using gRPC calls. It integrates a vector database for retrieval and an LLM (Large Language Model) for response generation, ensuring accurate and contextual chatbot interactions.
 # Frontend Architecture
 
 #### Features
@@ -50,4 +45,85 @@ The Chatbot Component is a backend service that facilitates natural language und
 
 
 # Backend Architecture
+
+The folowing Architecture explains how is the Data preprocessed and ingested in The vector Database:
+
+
+
+The Folowing Activity diagram explains how is the chabot workflow works:
+
+# Overview :
+This component leverages **gRPC** for efficient communication between services. The main gRPC call is:
+
+### `chat` (Streaming Response)
+
+- **Request:**
+  - `message (str)`: User query or input.
+  - `history (str)`: Chat history for context.
+- **Response:**
+  - `chatbot_reply (str)`: AI-generated response, streamed asynchronously.
+- **gRPC Definition:** Found in `ChatbotBGRPC.py`, generated from `ChatbotService.proto`.
+
+ **Function: `chat` in `rag_pipeline.py` implemented**
+- **Purpose**: Processes user queries, retrieves relevant documents, generates AI-based responses, and streams them back to the user.
+- **Process Flow:**
+  1. **Retrieve Relevant Context**: 
+     - Queries **ChromaDB** to retrieve relevant documents based on the user's query.
+     - Extracts metadata, related tooltips, and additional references.
+  2. **Format the Query**: 
+     - Uses a **PromptTemplate** to construct a well-structured query including the retrieved context, chat history, and metadata.
+  3. **Invoke the LLM**:
+     - The formatted input is sent to the **OllamaLLM** model.
+     - The model generates a response based on the retrieved context and user query.
+  4. **Stream the Response**:
+     - The generated response is streamed back to the user in chunks using `ChatReply`.
+     - Ensures an interactive experience with real-time response generation.
+  5. **Integration with `ChatbotBase`**:
+     - `ChatbotBase` defines the `chat` method as an abstract function.
+     - `ChatbotService` in `rag_pipeline.py` implements the `chat` method.
+     - `ChatReply` is used to continuously stream response chunks to the user.
+
+
+
+# Functionality:
+in the section is explained what is the functionality of each file in the chatbot
+
+### 4. **`datasource_preprocessor.py`**
+- **Purpose:** This script is responsible for extracting and processing tooltips from `.po` files and updating JSON data for structured document retrieval.
+- **Functionality:**
+  1. **Extract Tooltips:**
+     - Reads a `.po` file and extracts tooltip-related data.
+     - Cleans and structures the extracted tooltips by removing unnecessary elements (e.g., redundant metadata fields).
+  2. **Update JSON Data:**
+     - Loads the JSON help documents.
+     - Adds structured tooltip data to the relevant sections and subsections.
+     - Cleans up existing metadata by removing obsolete keys like `Anchor` and `linkHeadline`.
+  3. **Save Processed Data:**
+     - Saves the results in a new JSON document "rag_processed_data.JSON" to be used by the rag pipeline for retrieval and response generation.
+
+
+### 1. **`ingest_data.py`**
+
+- Reads JSON help documents.
+- Converts them into vector embeddings using **Sentence Transformers**.
+- Stores the embeddings in **ChromaDB**.
+- Deletes existing data before ingestion.
+
+### 2. **`rag_pipeline.py`**
+
+- **Main gRPC service** implementation.
+- Retrieves data from **ChromaDB**.
+- Implements a **health check** to validate LLM readiness.
+- Formats responses using a **PromptTemplate**.
+- Calls the **OllamaLLM** model for generating responses.
+
+### 3. **`ChatbotBGRPC.py`**
+
+- Defines **gRPC message structures** (`ChatRequest`, `ChatReply`).
+- Implements the `ChatbotStub` client and `ChatbotBase` server class.
+- Provides the gRPC interface for communication.
+
+
+
+
 
