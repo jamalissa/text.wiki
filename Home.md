@@ -65,7 +65,7 @@ This Chatbot component leverages **gRPC** for efficient communication between se
 - **gRPC Definition:** Found in `ChatbotBGRPC.py`, generated from `ChatbotService.proto`.
 
  **Function: `chat` in `rag_pipeline.py` implemented**
-- **Purpose**: Processes user queries, retrieves relevant documents, generates AI-based responses, and streams them back to the user.
+- **Purpose**: Processes user queries, retrieves relevant documents, generates LLM-based responses, and streams them back to the user.
 - **Process Flow:**
   1. **Retrieve Relevant Context**: 
      - Queries **ChromaDB** to retrieve relevant documents based on the user's query.
