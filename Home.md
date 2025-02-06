@@ -53,7 +53,7 @@ The folowing Architecture explains how is the Data preprocessed and ingested in 
 The Folowing Activity diagram explains how is the chabot workflow works:
 
 # Overview :
-This Chatbot component leverages **gRPC** for efficient communication between services. The main gRPC call is:
+This Chatbot component leverages **gRPC** for communication between the controller(Chatbotservicemanager) and the chatbot component. The main gRPC call is:
 
 ### `chat` (Streaming Response)
 
